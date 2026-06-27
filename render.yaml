@@ -1,0 +1,118 @@
+## render.yaml — WS2Order AI deployment configuration
+## Docs: https://render.com/docs/render-yaml-reference
+
+services:
+  - type: web
+    name: ws2order-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+
+    # Render assigns PORT automatically; the app reads it at start
+    # No healthCheckPath needed — Render uses port detection by default
+    healthCheckPath: /
+
+    # Persistent disk for uploaded files (product images, collection banners)
+    disk:
+      name: ws2order-storage
+      mountPath: /var/www/html/storage/app
+      sizeGB: 10
+
+    envVars:
+      # ── Application ────────────────────────────────────────────────────────
+      - key: APP_NAME
+        value: WS2Order-AI
+
+      - key: APP_ENV
+        value: production
+
+      - key: APP_DEBUG
+        value: false
+
+      - key: APP_KEY
+        generateValue: true          # Render generates a secure random value
+
+      - key: APP_URL
+        value: https://ws2order-ai.onrender.com   # ← replace with your Render URL
+
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+
+      - key: APP_LOCALE
+        value: en
+
+      # ── Logging (write to stderr so Render captures it) ────────────────────
+      - key: LOG_CHANNEL
+        value: stderr
+
+      - key: LOG_LEVEL
+        value: error
+
+      # ── Database (MySQL) ───────────────────────────────────────────────────
+      # Provide these values in the Render Dashboard → Environment tab.
+      # Use PlanetScale, Railway, or any external MySQL provider.
+      - key: DB_CONNECTION
+        value: mysql
+
+      - key: DB_HOST
+        sync: false                  # Set in Render Dashboard
+
+      - key: DB_PORT
+        value: 3306
+
+      - key: DB_DATABASE
+        sync: false                  # Set in Render Dashboard
+
+      - key: DB_USERNAME
+        sync: false                  # Set in Render Dashboard
+
+      - key: DB_PASSWORD
+        sync: false                  # Set in Render Dashboard
+
+      # ── Cache / Session / Queue ────────────────────────────────────────────
+      # File drivers work out of the box; upgrade to Redis for scale.
+      - key: CACHE_STORE
+        value: file
+
+      - key: SESSION_DRIVER
+        value: file
+
+      - key: SESSION_LIFETIME
+        value: 120
+
+      - key: QUEUE_CONNECTION
+        value: sync
+
+      - key: FILESYSTEM_DISK
+        value: local
+
+      # ── WhatsApp Meta API (optional — app works in simulation mode without) ─
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+
+      # ── Google OAuth (optional) ────────────────────────────────────────────
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+
+      - key: GOOGLE_REDIRECT_URI
+        value: https://ws2order-ai.onrender.com/auth/google/callback
+
+      # ── Mail (optional) ───────────────────────────────────────────────────
+      - key: MAIL_MAILER
+        value: log                   # Change to smtp / mailgun for real email
+
+      - key: MAIL_FROM_ADDRESS
+        value: noreply@ws2order.ai
+
+      - key: MAIL_FROM_NAME
+        value: WS2Order AI
+
+      # ── Bcrypt rounds (lower = faster login on free tier) ─────────────────
+      - key: BCRYPT_ROUNDS
+        value: 10

@@ -1,0 +1,54 @@
+# Version control
+.git
+.github
+.gitignore
+.gitattributes
+
+# Dependencies (reinstalled inside container)
+/vendor
+/node_modules
+
+# Built assets (rebuilt inside container)
+/public/build
+/public/hot
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Storage runtime files
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+
+# Bootstrap cache
+/bootstrap/cache/*
+
+# Test & dev artefacts
+.phpunit.cache
+.phpunit.result.cache
+/tests
+
+# Editor / IDE
+.idea
+.vscode
+.fleet
+.nova
+.zed
+
+# Docker files (not needed inside image)
+Dockerfile
+.dockerignore
+docker-compose*
+docker/
+
+# Misc
+*.md
+README*
+CHANGELOG*
+Homestead.*
+npm-debug.log
+yarn-error.log
