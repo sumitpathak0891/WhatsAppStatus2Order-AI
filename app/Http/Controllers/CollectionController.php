@@ -5,13 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\ProductCollection;
 use App\Services\CollectionService;
+use App\Services\UploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class CollectionController extends Controller
 {
-    public function __construct(private readonly CollectionService $service) {}
+    public function __construct(
+        private readonly CollectionService $service,
+        private readonly UploadService $upload,
+    ) {}
 
     public function index()
     {
@@ -47,8 +50,7 @@ class CollectionController extends Controller
         $collection = $this->service->create(Auth::id(), $validated);
 
         if ($request->hasFile('banner')) {
-            $path = $request->file('banner')->store('collection-banners', 'public');
-            $collection->update(['banner' => $path]);
+            $collection->update(['banner' => $this->upload->uploadImage($request->file('banner'), 'collection-banners')]);
         }
 
         if (!empty($validated['product_ids'])) {
@@ -102,11 +104,11 @@ class CollectionController extends Controller
         ];
 
         if ($request->hasFile('banner')) {
-            // Delete old banner if it exists
-            if ($collection->banner) {
-                Storage::disk('public')->delete($collection->banner);
-            }
-            $updateData['banner'] = $request->file('banner')->store('collection-banners', 'public');
+            $updateData['banner'] = $this->upload->replaceImage(
+                $request->file('banner'),
+                'collection-banners',
+                $collection->banner,
+            );
         }
 
         $collection->update($updateData);

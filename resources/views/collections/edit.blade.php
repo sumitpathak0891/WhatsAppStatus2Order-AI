@@ -1,5 +1,4 @@
 @extends('layouts.admin')
-@use(Illuminate\Support\Facades\Storage)
 
 @section('title', 'Edit Collection')
 @section('page-title', 'Edit Collection')
@@ -56,7 +55,7 @@
                             <label class="form-label fw-semibold">Banner Image <span class="text-muted fw-normal">(optional)</span></label>
                             @if($collection->banner)
                             <div class="mb-2">
-                                <img src="{{ Storage::disk('public')->url($collection->banner) }}" alt="Current Banner" class="img-fluid rounded-2" style="max-height:120px;object-fit:cover;width:100%;">
+                                <img src="{{ asset('storage/' . $collection->banner) }}" alt="Current Banner" class="img-fluid rounded-2" style="max-height:120px;object-fit:cover;width:100%;">
                                 <div class="form-text text-muted mt-1"><i class="bi bi-info-circle me-1"></i>Upload a new image to replace the current banner.</div>
                             </div>
                             @endif

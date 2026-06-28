@@ -56,7 +56,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-4">
                         @if(!empty($data['logo']))
-                        <img src="{{ Storage::url($data['logo']) }}" alt="Logo"
+                        <img src="{{ asset('storage/' . $data['logo']) }}" alt="Logo"
                              style="width:80px;height:80px;object-fit:contain;border:1px solid #e5e7eb;border-radius:8px;padding:4px;">
                         @else
                         <div style="width:80px;height:80px;background:#f3f4f6;border-radius:8px;display:flex;align-items:center;justify-content:center;">

@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Product;
 use App\Models\ProductImage;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
@@ -14,8 +13,10 @@ class ProductService
 {
     private ImageManager $imageManager;
 
-    public function __construct(private readonly SettingService $settings)
-    {
+    public function __construct(
+        private readonly SettingService $settings,
+        private readonly UploadService $upload,
+    ) {
         $this->imageManager = new ImageManager(new Driver());
     }
 
@@ -94,19 +95,14 @@ class ProductService
         $ext      = strtolower($file->getClientOriginalExtension() ?: 'jpg');
         $filename = (string) Str::uuid() . '.' . $ext;
 
-        // Store original
-        $path = $file->storeAs($dir, $filename, 'public');
-
-        // Generate 400×400 thumbnail
+        $path      = $this->upload->store($file, $dir, $filename);
         $thumbPath = null;
 
         try {
             $img       = $this->imageManager->read($file->getRealPath());
             $img->cover(400, 400);
-            $thumbPath = "{$thumbDir}/thumb_{$filename}";
-            Storage::disk('public')->put($thumbPath, (string) $img->toJpeg(85));
+            $thumbPath = $this->upload->put("{$thumbDir}/thumb_{$filename}", (string) $img->toJpeg(85));
         } catch (\Throwable) {
-            // Thumbnail generation failed — graceful fallback to original
             $thumbPath = null;
         }
 
@@ -125,8 +121,7 @@ class ProductService
 
     public function deleteImage(ProductImage $image): void
     {
-        $paths = array_filter([$image->path, $image->thumbnail_path]);
-        Storage::disk('public')->delete($paths);
+        $this->upload->delete(array_filter([$image->path, $image->thumbnail_path]));
 
         $wasPrimary = $image->is_primary;
         $productId  = $image->product_id;

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class SystemInfoController extends Controller
@@ -41,7 +40,7 @@ class SystemInfoController extends Controller
     private function getStorageUsage(): string
     {
         $bytes = 0;
-        $path  = storage_path('app/public');
+        $path  = public_path('storage');
 
         if (is_dir($path)) {
             $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS));

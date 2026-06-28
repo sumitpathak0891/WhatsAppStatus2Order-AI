@@ -111,8 +111,10 @@ if [ -z "${APP_KEY:-}" ]; then
     php artisan key:generate --force --no-interaction
 fi
 
+# Ensure public/storage directory exists (no symlink required)
+mkdir -p /var/www/html/public/storage
+
 # Artisan bootstrap
-php artisan storage:link --force 2>/dev/null || true
 php artisan config:cache  --no-interaction
 php artisan route:cache   --no-interaction
 php artisan view:cache    --no-interaction

@@ -40,7 +40,7 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            'root' => public_path('storage'),
             'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
             'throw' => false,
@@ -73,8 +73,11 @@ return [
     |
     */
 
-    'links' => [
-        public_path('storage') => storage_path('app/public'),
-    ],
+    /*
+    | Symbolic links are intentionally empty. Files are written directly to
+    | public/storage/ so no symlink is required. This allows the app to run
+    | on shared hosting (Hostinger, cPanel) where symlink() is disabled.
+    */
+    'links' => [],
 
 ];

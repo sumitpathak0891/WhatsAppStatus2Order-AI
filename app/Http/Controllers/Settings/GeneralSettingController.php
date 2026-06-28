@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\GeneralSettingRequest;
 use App\Services\SettingService;
+use App\Services\UploadService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class GeneralSettingController extends Controller
 {
-    public function __construct(private readonly SettingService $settings) {}
+    public function __construct(
+        private readonly SettingService $settings,
+        private readonly UploadService $upload,
+    ) {}
 
     public function index(): View
     {
@@ -25,7 +28,7 @@ class GeneralSettingController extends Controller
         $uid = $request->user()->id;
 
         if ($request->hasFile('logo')) {
-            $path = $request->file('logo')->store("logos/{$uid}", 'public');
+            $path = $this->upload->uploadImage($request->file('logo'), "logos/{$uid}");
             $this->settings->set('general', 'logo', $path, [], $uid);
         }
 

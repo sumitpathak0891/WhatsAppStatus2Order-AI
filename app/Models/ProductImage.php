@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Services\UploadService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 class ProductImage extends Model
 {
@@ -25,13 +25,11 @@ class ProductImage extends Model
 
     public function getUrlAttribute(): string
     {
-        return Storage::url($this->path);
+        return app(UploadService::class)->imageUrl($this->path);
     }
 
     public function getThumbnailUrlAttribute(): string
     {
-        return $this->thumbnail_path
-            ? Storage::url($this->thumbnail_path)
-            : $this->url;
+        return app(UploadService::class)->imageUrl($this->thumbnail_path ?: $this->path);
     }
 }

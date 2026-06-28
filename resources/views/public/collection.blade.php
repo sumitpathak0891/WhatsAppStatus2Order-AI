@@ -1,4 +1,4 @@
-@php use Illuminate\Support\Facades\Storage; use Illuminate\Support\Str; @endphp
+@php use Illuminate\Support\Str; @endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,7 +9,7 @@
     <meta property="og:title" content="{{ $collection->name }}">
     <meta property="og:description" content="{{ $collection->description ?? 'Order directly from WhatsApp Status' }}">
     @if($collection->banner)
-    <meta property="og:image" content="{{ Storage::disk('public')->url($collection->banner) }}">
+    <meta property="og:image" content="{{ asset('storage/' . $collection->banner) }}">
     @endif
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -187,7 +187,7 @@
 {{-- Hero --}}
 <div class="collection-hero {{ $collection->banner ? '' : 'no-banner' }}">
     @if($collection->banner)
-    <img src="{{ Storage::disk('public')->url($collection->banner) }}" class="hero-bg" alt="">
+    <img src="{{ asset('storage/' . $collection->banner) }}" class="hero-bg" alt="">
     @endif
     <div class="hero-overlay"></div>
     <div class="hero-content">
